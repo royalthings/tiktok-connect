@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>TikTok sign-in · Language Lessons Uploader</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>TikTok sign-in</h1>
+  <div id="ok" hidden>
+    <p>Signed in. Copy this code and paste it into the terminal:</p>
+    <pre id="code" class="code"></pre>
+    <button id="copy" type="button">Copy code</button>
+    <p class="muted">The code works once and expires within minutes. It is useless without
+    the app secret, which never leaves the owner's computer.</p>
+  </div>
+  <div id="fail" hidden>
+    <p>Sign-in did not finish:</p>
+    <pre id="error" class="code"></pre>
+    <p class="muted">Run the connect command again.</p>
+  </div>
+  <nav><a href="index.html">Home</a> · <a href="privacy.html">Privacy Policy</a></nav>
+</main>
+<script>
+  // Shows TikTok's one-time authorization code; nothing is sent anywhere.
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get("code");
+  if (code) {
+    document.getElementById("code").textContent = code;
+    document.getElementById("ok").hidden = false;
+    const copyButton = document.getElementById("copy");
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+        copyButton.textContent = "Copied";
+      } catch {
+        copyButton.textContent = "Select the code and copy it by hand";
+      }
+    });
+  } else {
+    const reason = [params.get("error"), params.get("error_description")].filter(Boolean).join(": ");
+    document.getElementById("error").textContent = reason || "No code in the address.";
+    document.getElementById("fail").hidden = false;
+  }
+  // Drop the code from the address bar and history once it is on screen.
+  window.history.replaceState(null, "", window.location.pathname);
+</script>
+</body>
+</html>
